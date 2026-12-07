@@ -113,7 +113,7 @@ pub fn build_grid_showcase(panels: &[Arc<str>], gap: f32) -> Result<LayoutRuntim
     let extra: Vec<Arc<str>> = iter.collect();
 
     let layout = Layout::build_grid(Grid::columns(4).gap(gap).auto_rows(), |grid| {
-        grid.panel_span(primary, CardSpan::Columns(2));
+        grid.panel_span(primary, CardSpan::columns(2));
         grid.col_gap(gap, |col| {
             col.panel(secondary);
             col.panel(quaternary);
@@ -144,15 +144,15 @@ pub fn build_css_dashboard_with_overlays() -> Result<(Layout, Box<[OverlayDef]>)
 
 pub fn build_css_dashboard() -> Result<Layout, PaneError> {
     Layout::dashboard([
-        ("base-colors", CardSpan::Columns(2)),
-        ("semantic-colors", CardSpan::Columns(1)),
-        ("surface-colors", CardSpan::Columns(1)),
-        ("gradients", CardSpan::Columns(2)),
-        ("typography", CardSpan::Columns(2)),
-        ("syntax", CardSpan::FullWidth),
-        ("editor", CardSpan::Columns(2)),
-        ("diff", CardSpan::FullWidth),
-        ("ansi-terminal", CardSpan::FullWidth),
+        ("base-colors", CardSpan::columns(2)),
+        ("semantic-colors", CardSpan::columns(1)),
+        ("surface-colors", CardSpan::columns(1)),
+        ("gradients", CardSpan::columns(2)),
+        ("typography", CardSpan::columns(2)),
+        ("syntax", CardSpan::full_width()),
+        ("editor", CardSpan::columns(2)),
+        ("diff", CardSpan::full_width()),
+        ("ansi-terminal", CardSpan::full_width()),
     ])
     .auto_fill(380.0)
     .auto_rows()

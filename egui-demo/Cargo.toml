@@ -6,10 +6,10 @@ publish = false
 
 [dependencies]
 demo-presets = { path = "../demo-presets" }
-panes = "0.22"
-panes-egui = "0.7"
-palette-core = { version = "0.15", features = ["egui"] }
-eframe = "0.37"
+panes = "0.24"
+panes-egui = "0.9"
+palette-core = { version = "0.16", features = ["egui"] }
+eframe = "0.38"
 
 [lints.clippy]
 unwrap_used = "deny"
