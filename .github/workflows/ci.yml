@@ -14,5 +14,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo build
-      - run: cargo clippy -- -D warnings
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy
+      - run: cargo test --locked --workspace
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo clippy --locked -p p3-dashboard -p panes-wasm-demo --target wasm32-unknown-unknown --lib -- -D warnings
+
+  history:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo install pedant --locked --version '=0.34.0'
+      - run: bash dashboard/tests/history-build.sh
+      - run: bash dashboard/tests/highlight.sh

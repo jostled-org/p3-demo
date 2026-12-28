@@ -17,12 +17,18 @@ body {
 
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
   padding: 0.5rem 1rem;
   background: var(--ui-statusline, #181825);
   border-bottom: 1px solid var(--border, #313244);
   flex-shrink: 0;
+}
+
+header a {
+  color: var(--fg);
+  font-size: 0.8rem;
 }
 
 header h1 {
@@ -146,7 +152,6 @@ footer {
   position: absolute;
   inset: 0;
   z-index: 100;
-  display: none;
   pointer-events: none;
 }
 

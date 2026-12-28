@@ -13,20 +13,25 @@ name = "generate-css-demo"
 path = "src/bin/generate_css_demo.rs"
 
 [dependencies]
-panes = "0.24"
-panes-css = "0.13"
-panes-ratatui = "0.6"
-palette-core = { version = "0.16", features = ["terminal"] }
+panes.workspace = true
+panes-css.workspace = true
+panes-ratatui = "0.6.4"
+palette-core = { workspace = true, features = ["terminal"] }
 ratatui = "0.30"
 crossterm = "0.29"
 demo-presets = { path = "demo-presets" }
 thiserror = "2"
 
 [workspace]
-members = ["demo-presets", "wasm-demo", "egui-demo"]
+members = ["demo-presets", "wasm-demo", "egui-demo", "dashboard"]
 
 [lints.clippy]
 unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"
 unreachable = "deny"
+
+[workspace.dependencies]
+panes = "0.26"
+panes-css = "0.15"
+palette-core = "0.16.2"

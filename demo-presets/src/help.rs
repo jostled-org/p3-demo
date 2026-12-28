@@ -14,8 +14,8 @@ macro_rules! help_bindings {
             $($spec,)*
             // --- shared tail ---
             HelpBinding { key: "[/]", action: "swap panel" },
-            HelpBinding { key: "+/-", action: "resize horiz" },
-            HelpBinding { key: "S+/S-", action: "resize vert" },
+            HelpBinding { key: "=/-", action: "resize horiz" },
+            HelpBinding { key: "+/_", action: "resize vert" },
             HelpBinding { key: "scroll", action: "scroll layout" },
             HelpBinding { key: "drag",   action: "drag boundary" },
             HelpBinding { key: "?", action: "toggle help" },

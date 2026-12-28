@@ -1,4 +1,4 @@
-name: Deploy CSS Demo to GitHub Pages
+name: Deploy P3 demos to GitHub Pages
 
 on:
   push:
@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -32,16 +34,22 @@ jobs:
             target
           key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
 
-      - run: curl -sSL https://rustwasm.github.io/wasm-pack/installer/init.sh | sh
+      - name: Install the analyzer and matching WASM bindings
+        run: |
+          version=$(cargo tree --locked -p wasm-bindgen --target wasm32-unknown-unknown --depth 0 --prefix none --format '{p}' | awk 'NR == 1 {print substr($2, 2)}')
+          cargo install wasm-bindgen-cli --locked --version "=$version"
+          cargo install pedant --locked --version '=0.34.0'
 
-      - run: cargo run --release --bin generate-css-demo -- _site/index.html
+      - run: cargo run --locked --release --bin generate-css-demo -- _site/index.html
 
-      - run: cd wasm-demo && wasm-pack build --target web --out-dir pkg --no-typescript
+      - run: bash dashboard/build.sh _site/dashboard
 
-      - run: |
+      - name: Build the layout explorer
+        run: |
+          cargo build --locked --release -p panes-wasm-demo --target wasm32-unknown-unknown
           mkdir -p _site/wasm
+          wasm-bindgen --target web --no-typescript --out-dir _site/wasm/pkg target/wasm32-unknown-unknown/release/panes_wasm_demo.wasm
           cp wasm-demo/www/* _site/wasm/
-          cp -r wasm-demo/pkg _site/wasm/pkg
 
       - uses: actions/upload-pages-artifact@v4
         with:

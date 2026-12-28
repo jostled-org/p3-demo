@@ -74,26 +74,12 @@ fn vertical_resize_noop_on_flat_row() {
 }
 
 #[test]
-fn help_bindings_include_both_resize_directions() {
+fn help_bindings_show_the_keys_for_each_resize_direction() {
     use demo_presets::{HELP_BINDINGS_GUI, HELP_BINDINGS_TUI};
 
-    let tui_actions: Vec<&str> = HELP_BINDINGS_TUI.iter().map(|b| b.action).collect();
-    assert!(
-        tui_actions.iter().any(|a| a.contains("resize horiz")),
-        "TUI bindings missing horizontal resize: {tui_actions:?}"
-    );
-    assert!(
-        tui_actions.iter().any(|a| a.contains("resize vert")),
-        "TUI bindings missing vertical resize: {tui_actions:?}"
-    );
-
-    let gui_actions: Vec<&str> = HELP_BINDINGS_GUI.iter().map(|b| b.action).collect();
-    assert!(
-        gui_actions.iter().any(|a| a.contains("resize horiz")),
-        "GUI bindings missing horizontal resize: {gui_actions:?}"
-    );
-    assert!(
-        gui_actions.iter().any(|a| a.contains("resize vert")),
-        "GUI bindings missing vertical resize: {gui_actions:?}"
-    );
+    for bindings in [HELP_BINDINGS_TUI, HELP_BINDINGS_GUI] {
+        let key = |action| bindings.iter().find(|b| b.action == action).map(|b| b.key);
+        assert_eq!(key("resize horiz"), Some("=/-"));
+        assert_eq!(key("resize vert"), Some("+/_"));
+    }
 }

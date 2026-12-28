@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capability history · P3</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#16161e; --panel:#1a1b2a; --ink:#e3e8ff; --soft:#a9b1d6; --edge:#34374d;
+  --accent:#73daca; --read:#7aa2f7; --proc:#bb9af7; --time:#e0af68; --sel:#292e42;
+  --code:#c0caf5; --mono:"SFMono-Regular","Cascadia Code","Liberation Mono",monospace;
+}
+:root[data-theme=light] {
+  color-scheme:light;
+  --bg:#f6f8fa; --panel:white; --ink:#24292f; --soft:#4e5a67; --edge:#d0d7de;
+  --accent:#097457; --read:#0969da; --proc:#8250df; --time:#ac6502; --sel:#eaeff5; --code:#24292f;
+}
+:root[data-theme=mocha] {
+  --bg:#181825; --panel:#1e1e2e; --ink:#cdd6f4; --soft:#bac2de; --edge:#45475a;
+  --accent:#a6e3a1; --read:#89b4fa; --proc:#f5c2e7; --time:#f9e2af; --sel:#313244; --code:#cdd6f4;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input {font:inherit;color:inherit;background:transparent;border:0;border-radius:6px}
+button,select,a {cursor:pointer;touch-action:manipulation}
+button,select {padding:7px 11px;font-weight:550}
+button:hover,select:hover,.row:hover {background:var(--sel)}
+button:disabled {opacity:.4;cursor:default}
+:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+a {color:var(--accent);text-decoration:none}
+a:hover {text-decoration:underline}
+code,kbd,.mono {font:13px/1.45 var(--mono)}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(25px,3vw,35px);letter-spacing:-.045em;line-height:1.12;font-weight:670}
+h2 {font-size:16px;letter-spacing:-.02em;font-weight:640}
+small,.muted,.axis,.hint {color:var(--soft);font-size:13px}
+.wrap {width:min(1392px,94%);margin:auto}
+.flex,.between,nav,.brand,.toolbar,.legend,.key,.actions {display:flex;align-items:center;gap:10px}
+.between,nav {justify-content:space-between}
+header {background:var(--panel);border-bottom:1px solid var(--edge)}
+nav {min-height:62px;font-size:13px}
+.brand {font-size:20px;letter-spacing:-.06em;font-weight:780;gap:7px}
+.repo {margin-left:12px;border-left:1px solid var(--edge);padding-left:18px}
+.icon {width:17px;height:17px;flex:none;vertical-align:middle}
+select,.outline,dialog {border:1px solid var(--edge);background:var(--panel)}
+.intro {margin:26px 0 19px;align-items:flex-end;flex-wrap:wrap}
+.intro p {margin-top:6px}
+.actions {gap:6px;font-size:13px}
+.actions button {padding:8px 10px}
+#reset {background:var(--accent);color:var(--bg);font-weight:670}
+#reset:hover {filter:brightness(1.09)}
+.grid {display:grid;grid-template-columns:minmax(0,2.25fr) minmax(302px,1fr);gap:16px}
+.box {border:1px solid var(--edge);border-radius:12px;background:var(--panel);min-width:0;overflow:hidden}
+.head {min-height:56px;padding:12px 20px}
+.head strong {font-size:20px;letter-spacing:-.04em}
+#revision {color:var(--accent);font-weight:bold}
+.chart {padding:0 19px 0 48px}
+.plot {position:relative;height:144px;margin:6px 0 0}
+.rule {position:absolute;width:100%;border-top:1px dashed var(--edge);pointer-events:none}
+.rule span {position:absolute;right:calc(100% + 12px);transform:translateY(-55%);font:12px var(--mono);color:var(--soft)}
+#bars {height:100%;display:flex;align-items:stretch;position:relative}
+.bar {position:relative;display:flex;flex-flow:column-reverse;justify-content:flex-start;flex:1;min-width:0;padding:0 clamp(1px,.22vw,4px);border-radius:0}
+.bar i {background:var(--series);width:100%;border-top:1px solid var(--panel);opacity:.65}
+.bar i:last-child {border-radius:3px 3px 0 0}
+.bar[aria-pressed=true] i,.bar:hover i,.bar:focus-visible i {opacity:1}
+.bar[aria-pressed=true] {box-shadow:0 0 0 2px var(--ink);border-radius:3px;background:var(--sel);z-index:1}
+.bar[aria-pressed=true]::after {content:"";position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-bottom-color:var(--ink)}
+.bar:first-child::before {content:"";height:3px;width:100%;background:var(--edge)}
+.axis {display:flex;justify-content:space-between;font-size:12px;margin:13px 0}
+.footer {border-top:1px solid var(--edge);padding:13px 20px;font-size:13px;min-height:52px}
+#subject {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+#commit {white-space:nowrap}
+[data-cap=file_read] {--series:var(--read)}
+[data-cap=file_write] {--series:var(--accent)}
+[data-cap=process_exec] {--series:var(--proc)}
+[data-cap=system_time] {--series:var(--time)}
+#categories {padding:0 12px 11px}
+.categories {display:grid;grid-template-columns:1fr 44px 50px;text-align:right;align-items:center;width:100%;padding:9px 10px;gap:7px}
+.categories:first-child {font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);padding:0 10px 5px}
+.categories span:first-child {text-align:left}
+.key {gap:9px}
+.key::before {content:"";width:10px;height:10px;flex:none;border-radius:2px;background:var(--series)}
+.delta {color:var(--accent);font:600 13px var(--mono)}
+.new {font:650 10px system-ui;letter-spacing:.05em;color:var(--accent);text-transform:uppercase}
+button[aria-pressed=true]:not(.bar),.row[aria-current=true] {background:var(--sel);color:var(--ink)}
+button.categories[aria-pressed=true],.row[aria-current=true] {box-shadow:inset 3px 0 var(--series)}
+#breakdown {display:flex;flex-direction:column}
+#breakdown .footer {margin-top:auto}
+#clear {font-size:12px;color:var(--accent)}
+.lower {display:grid;grid-template-columns:calc(var(--share,48%) - 8px) 16px minmax(0,1fr);margin-top:16px}
+#split {display:grid;place-items:center;cursor:col-resize;touch-action:none}
+#split::before {content:"";background:var(--edge);height:48px;width:4px;border-radius:4px}
+#split:hover::before,#split:focus-visible::before {background:var(--accent)}
+.dim {opacity:.25}
+.toolbar {gap:1px;padding:3px;background:var(--bg);border-radius:7px}
+.toolbar button {font-size:12px;padding:5px 10px;color:var(--soft)}
+#total {margin-left:6px}
+#list {max-height:330px;overflow:auto;scrollbar-width:thin;padding:3px}
+.row {display:grid;align-items:center;grid-template-columns:minmax(134px,38%) 1fr 44px;gap:6px;text-align:left;width:100%;padding:11px 17px;border-radius:5px;font:13px var(--mono)}
+.row span:nth-child(2) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row span:last-child {text-align:right;color:var(--soft)}
+.columns {color:var(--soft);font:550 11px system-ui;letter-spacing:.08em;text-transform:uppercase;background:var(--bg);padding:9px 20px;border-radius:0;border-block:1px solid var(--edge)}
+#evidence .head {flex-wrap:wrap}
+#path {overflow-wrap:anywhere;color:var(--soft)}
+#source {overflow:auto;background:var(--bg);border-block:1px solid var(--edge);margin:0;padding:13px 0;color:var(--code);font:13px/1.85 var(--mono);tab-size:4}
+#source code {display:block;width:max-content;min-width:100%;font:inherit}
+.line {display:block;padding:0 15px 0 0}
+.line::before {content:attr(data-n);display:inline-block;width:3em;text-align:right;margin-right:1.5em;color:var(--soft);opacity:.72;user-select:none}
+.hit {background:color-mix(in srgb,var(--series) 14%,transparent);box-shadow:inset 3px 0 var(--series)}
+mark {color:var(--series);background:none;font-weight:bold}
+.context {padding:16px 20px}
+.context p {margin-top:7px;color:var(--soft);font-size:13px}
+#origin {font-size:12px;color:var(--soft)}
+.empty {padding:30px 20px;color:var(--soft)}
+footer {padding:16px 0 22px;flex-wrap:wrap}
+dialog {width:min(500px,92%);color:var(--ink);border-radius:14px;padding:22px}
+dialog::backdrop {background:#030512aa}
+dialog p {margin:14px 0;color:var(--soft)}
+dialog a {display:inline-block;margin-right:16px}
+@media(max-width:1050px){
+  .lower {grid-template-columns:1fr;gap:16px}
+  #split {display:none}
+  #list {max-height:242px}
+  .grid {grid-template-columns:minmax(0,1.7fr) minmax(294px,1fr)}
+}
+@media(max-width:780px){
+  .grid {grid-template-columns:1fr}
+  .repo,.branch,.hint {display:none}
+  .wrap {width:94%}
+  .intro {margin:20px 0 14px;align-items:start;gap:15px}
+  .plot {height:114px}
+  .head,.footer {padding:10px 12px}
+  .chart {padding:0 14px 0 32px}
+  .head {min-height:50px}
+  .categories {padding:8px 5px}
+  #categories {padding:0 8px 8px}
+  .footer {min-height:42px}
+  .actions {width:100%}
+  #reset {margin-left:auto}
+  .row {padding:11px 10px;grid-template-columns:132px 1fr 34px;font-size:12px}
+  .columns {font-size:10px}
+  .toolbar button {padding:6px}
+  #total {display:block;margin:1px 0 0}
+  #source {font-size:12px}
+  .context {padding:14px}
+  #about {padding:7px 3px}
+  nav .flex {gap:7px}
+  select {max-width:130px;padding:7px 5px}
+}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Project">
+  <div class="flex">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="12" height="26" rx="3" fill="var(--accent)"/><rect x="15" width="11" height="11" rx="3" fill="var(--read)"/><rect x="15" y="14" width="11" height="12" rx="3" fill="var(--proc)"/></svg>
+      P3
+    </div>
+    <span class="repo mono">jostled-org / <b>p3-demo</b></span>
+    <span class="branch muted">· &nbsp; main</span>
+  </div>
+  <div class="flex">
+    <button id="about">About this data</button>
+    <select id="theme" aria-label="Color theme">
+      <option value="night">Tokyo Night</option><option value="light">GitHub Light</option><option value="mocha">Catppuccin</option>
+    </select>
+  </div>
+</nav></header>
+<main class="wrap">
+  <div class="intro between">
+    <div><h1>Capability history</h1><p class="muted" id="summary" aria-live="polite"></p></div>
+    <div class="actions">
+      <button class="outline" id="previous" aria-label="Previous revision">←</button>
+      <button class="outline" id="next" aria-label="Next revision">→</button>
+      <button class="outline" id="latest">Latest</button>
+      <button id="reset">Trace file writes</button>
+    </div>
+  </div>
+  <div class="grid">
+    <section class="box" aria-labelledby="timeline-title">
+      <div class="between head">
+        <h2 id="timeline-title">Findings by revision</h2>
+        <div class="flex"><span class="hint" id="position"></span><code id="revision"></code></div>
+      </div>
+      <div class="chart">
+        <div class="plot">
+          <div class="rule" style="top:0"><span>10</span></div>
+          <div class="rule" style="top:50%"><span>5</span></div>
+          <div class="rule" style="top:100%"><span>0</span></div>
+          <div id="bars" role="group" aria-label="Revisions in commit order. Use left and right arrows to select."></div>
+        </div>
+        <div class="axis"><span>Mar 8, 2026</span><span>Commit order</span><span>Dec 6, 2026</span></div>
+      </div>
+      <div class="between footer"><span id="subject"></span><a id="commit" target="_blank" rel="noopener">Commit ↗</a></div>
+    </section>
+    <section class="box" id="breakdown" aria-labelledby="breakdown-title">
+      <div class="between head"><h2 id="breakdown-title">Capabilities</h2><button id="clear">Clear filter</button></div>
+      <div id="categories"></div>
+      <div class="footer muted" id="baseline"></div>
+    </section>
+  </div>
+  <div class="lower">
+    <section class="box" id="findings" aria-labelledby="results-title">
+      <div class="head between">
+        <div><h2 id="results-title" style="display:inline">Findings</h2> <small id="total"></small></div>
+        <div class="toolbar" role="group" aria-label="Language">
+          <button id="all">All</button><button id="rust">Rust</button><button id="javascript">JavaScript</button>
+        </div>
+      </div>
+      <div class="row columns" aria-hidden="true"><span>Capability</span><span>File</span><span>Line</span></div>
+      <div id="list" role="group" aria-label="Source matches"></div>
+    </section>
+    <div role="separator" id="split" aria-label="Findings pane width" aria-orientation="vertical" tabindex="0" aria-valuenow="48" aria-valuemin="38" aria-valuemax="62"></div>
+    <section class="box" id="evidence" aria-label="Selected source evidence"></section>
+  </div>
+</main>
+<footer class="wrap between muted">
+  <span>Pedant 0.34.0 &nbsp;·&nbsp; Syntactic analysis &nbsp;·&nbsp; <span id="verdict"></span></span>
+  <div class="flex"><a href="https://jostled-org.github.io/p3-demo/wasm/">Layout explorer ↗</a> · <a href="https://jostled-org.github.io/p3-demo/">Theme showcase ↗</a></div>
+</footer>
+<dialog id="info" aria-labelledby="info-title">
+  <form method="dialog" class="between"><h2 id="info-title">About this data</h2><button class="outline">Close</button></form>
+  <p>Each bar represents one commit on the main branch of p3-demo through <code>c2478f1</code>. The bars are equally spaced by revision. Choose a bar to see all its findings and the change in counts since the previous revision.</p>
+  <p>Pedant 0.34.0 scanned Rust application sources and the browser’s app.js wherever present. The scan excludes tests, generated bindings and dependencies. A finding identifies a source pattern. Runtime behavior requires separate evidence.</p>
+  <p>The default syntactic gate returned no verdicts across these revisions. This says nothing about checks outside its scope.</p>
+  <p>This offline design prototype uses recorded results, native browser controls and colors drawn from three palette-core presets. The source links open the exact revision on GitHub.</p>
+  <h3>Known limitations</h3>
+  <p>“New” means the parent scan had no matches in that category. Pedant 0.34.0 missed an earlier <code>fs::write</code> call in the CSS generator. <a href="https://github.com/jostled-org/pedant/issues/90">Pedant issue #90 ↗</a></p>
+  <a href="https://github.com/jostled-org/pedant">Pedant ↗</a><a href="https://github.com/jostled-org/panes">Panes ↗</a><a href="https://github.com/jostled-org/palette-core">Palette-core ↗</a>
+</dialog>
+<script id="dataset" type="application/json">
+{"sites":[{"cap":"file_read","path":"src/bin/generate_css_demo.rs","line":3,"origin":"import","match":"std::fs","first":1,"lines":["use std::fmt::Write as _;","use std::io::Write as _;","use std::{env, fs, io, path};","","use palette_core::color::Color;","use palette_core::contrast::ContrastLevel;"]},{"cap":"file_read","path":"src/bin/generate_css_demo.rs","line":3,"origin":"import","match":"std::fs","first":1,"lines":["use std::fmt::Write as _;","use std::io::Write as _;","use std::{env, fs, io, path};","","use palette_core::color::Color;","use palette_core::css::css_name;"]},{"cap":"file_read","path":"src/bin/generate_css_demo.rs","line":3,"origin":"import","match":"std::fs","first":1,"lines":["use std::fmt::Write as _;","use std::io::Write as _;","use std::{env, fs, io, path};","","use palette_core::registry::{Registry, ThemeInfo};",""]},{"cap":"file_read","path":"src/bin/generate_css_demo.rs","line":5,"origin":"import","match":"std::fs","first":1,"lines":["use std::fmt::Write as _;","use std::io::Write as _;","use std::process::ExitCode;","use std::sync::Arc;","use std::{env, fs, io, path};","","use demo_presets::{build_css_dashboard, is_light, text_on_color};",""]},{"cap":"file_read","path":"src/bin/generate_css_demo.rs","line":5,"origin":"import","match":"std::fs","first":1,"lines":["use std::fmt::Write as _;","use std::io::Write as _;","use std::process::ExitCode;","use std::sync::Arc;","use std::{env, fs, io, path};","","use demo_presets::{build_css_dashboard_with_overlays, text_on_color};",""]},{"cap":"file_read","path":"src/bin/generate_css_demo.rs","line":6,"origin":"import","match":"std::fs","first":1,"lines":["use std::collections::BTreeSet;","use std::fmt::Write as _;","use std::io::Write as _;","use std::process::ExitCode;","use std::sync::Arc;","use std::{env, fs, io, path};","","use demo_presets::{build_css_dashboard_with_overlays, text_on_color};",""]},{"cap":"file_read","path":"demo-presets/src/persist.rs","line":21,"origin":"import","match":"std::fs::File::create","first":16,"lines":["    let Some(snap) = state.snapshot() else { return };","    let Some(path) = snapshot_path() else { return };","    if let Some(parent) = path.parent() {","        let _ = std::fs::create_dir_all(parent);","    }","    let Ok(file) = std::fs::File::create(path) else {","        return;","    };","    let _ = serde_json::to_writer(BufWriter::new(file), &snap);"]},{"cap":"file_read","path":"demo-presets/src/persist.rs","line":24,"origin":"import","match":"std::fs::File::create","first":19,"lines":["    let Some(snap) = state.snapshot() else { return };","    let Some(path) = snapshot_path() else { return };","    if let Some(parent) = path.parent() {","        let _ = std::fs::create_dir_all(parent);","    }","    let Ok(file) = std::fs::File::create(path) else {","        return;","    };","    let _ = serde_json::to_writer(BufWriter::new(file), &snap);"]},{"cap":"file_read","path":"demo-presets/src/persist.rs","line":26,"origin":"import","match":"std::fs::File::create","first":21,"lines":["    let Some(snap) = state.snapshot() else { return };","    let Some(path) = snapshot_path() else { return };","    if let Some(parent) = path.parent() {","        let _ = std::fs::create_dir_all(parent);","    }","    let Ok(file) = std::fs::File::create(path) else {","        return;","    };","    let _ = serde_json::to_writer(BufWriter::new(file), &snap);"]},{"cap":"file_read","path":"demo-presets/src/persist.rs","line":32,"origin":"import","match":"std::fs::File::open","first":27,"lines":["/// Load layout state from `~/.config/p3-demo/layout.json`.","///","/// Silently does nothing if the file doesn't exist or can't be parsed.","pub fn load_snapshot(state: &mut DemoState) {","    let Some(path) = snapshot_path() else { return };","    let Ok(file) = std::fs::File::open(path) else {","        return;","    };","    let Ok(snap) = serde_json::from_reader::\u003c_, DemoSnapshot>(BufReader::new(file)) else {"]},{"cap":"file_read","path":"demo-presets/src/persist.rs","line":33,"origin":"import","match":"std::fs::File::open","first":28,"lines":["}","","/// Load layout state from `~/.config/p3-demo/layout.json`. Silent on failure.","pub fn load_snapshot(state: &mut DemoState) {","    let Some(path) = snapshot_path() else { return };","    let Ok(file) = std::fs::File::open(path) else {","        return;","    };","    let Ok(snap) = serde_json::from_reader::\u003c_, DemoSnapshot>(BufReader::new(file)) else {"]},{"cap":"file_read","path":"demo-presets/src/persist.rs","line":37,"origin":"import","match":"std::fs::File::open","first":32,"lines":["/// Load layout state from `~/.config/p3-demo/layout.json`.","///","/// Silently does nothing if the file doesn't exist or can't be parsed.","pub fn load_snapshot(state: &mut DemoState) {","    let Some(path) = snapshot_path() else { return };","    let Ok(file) = std::fs::File::open(path) else {","        return;","    };","    let Ok(snap) = serde_json::from_reader::\u003c_, DemoSnapshot>(BufReader::new(file)) else {"]},{"cap":"file_write","path":"demo-presets/src/persist.rs","line":19,"origin":"import","match":"std::fs::create_dir_all","first":14,"lines":["/// Silently does nothing if the snapshot cannot be taken or written.","pub fn save_snapshot(state: &DemoState) {","    let Some(snap) = state.snapshot() else { return };","    let Some(path) = snapshot_path() else { return };","    if let Some(parent) = path.parent() {","        let _ = std::fs::create_dir_all(parent);","    }","    let Ok(file) = std::fs::File::create(path) else {","        return;"]},{"cap":"file_write","path":"demo-presets/src/persist.rs","line":22,"origin":"import","match":"std::fs::create_dir_all","first":17,"lines":["/// Save layout state to `~/.config/p3-demo/layout.json`. Silent on failure.","pub fn save_snapshot(state: &DemoState) {","    let Some(snap) = state.snapshot() else { return };","    let Some(path) = snapshot_path() else { return };","    if let Some(parent) = path.parent() {","        let _ = std::fs::create_dir_all(parent);","    }","    let Ok(file) = std::fs::File::create(path) else {","        return;"]},{"cap":"file_write","path":"demo-presets/src/persist.rs","line":24,"origin":"import","match":"std::fs::create_dir_all","first":19,"lines":["/// Silently does nothing if the snapshot cannot be taken or written.","pub fn save_snapshot(state: &DemoState) {","    let Some(snap) = state.snapshot() else { return };","    let Some(path) = snapshot_path() else { return };","    if let Some(parent) = path.parent() {","        let _ = std::fs::create_dir_all(parent);","    }","    let Ok(file) = std::fs::File::create(path) else {","        return;"]},{"cap":"process_exec","path":"src/main.rs","line":2,"origin":"import","match":"std::process::ExitCode","first":1,"lines":["use std::io::{self, Write as _};","use std::process::ExitCode;","use std::sync::Arc;","use std::time::{Duration, Instant};",""]},{"cap":"process_exec","path":"src/main.rs","line":2,"origin":"import","match":"std::process::ExitCode","first":1,"lines":["use std::io::{self, Write as _};","use std::process::ExitCode;","use std::time::{Duration, Instant};","","use crossterm::event::{self, Event, KeyCode, KeyEventKind, MouseEventKind};"]},{"cap":"process_exec","path":"src/bin/generate_css_demo.rs","line":3,"origin":"import","match":"std::process::ExitCode","first":1,"lines":["use std::fmt::Write as _;","use std::io::Write as _;","use std::process::ExitCode;","use std::sync::Arc;","use std::{env, fs, io, path};",""]},{"cap":"process_exec","path":"src/bin/generate_css_demo.rs","line":4,"origin":"import","match":"std::process::ExitCode","first":1,"lines":["use std::collections::BTreeSet;","use std::fmt::Write as _;","use std::io::Write as _;","use std::process::ExitCode;","use std::sync::Arc;","use std::{env, fs, io, path};",""]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":502,"origin":"import","match":"std::process::ExitCode::SUCCESS","first":497,"lines":["    )","}","","fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE"]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":505,"origin":"import","match":"std::process::ExitCode::FAILURE","first":500,"lines":["fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE","        }","    }","}"]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":523,"origin":"import","match":"std::process::ExitCode::SUCCESS","first":518,"lines":["    )","}","","fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE"]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":526,"origin":"import","match":"std::process::ExitCode::FAILURE","first":521,"lines":["fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE","        }","    }","}"]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":531,"origin":"import","match":"std::process::ExitCode::SUCCESS","first":526,"lines":["    )","}","","fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE"]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":534,"origin":"import","match":"std::process::ExitCode::FAILURE","first":529,"lines":["fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE","        }","    }","}"]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":544,"origin":"import","match":"std::process::ExitCode::SUCCESS","first":539,"lines":["    )","}","","fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE"]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":547,"origin":"import","match":"std::process::ExitCode::FAILURE","first":542,"lines":["fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE","        }","    }","}"]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":552,"origin":"import","match":"std::process::ExitCode::SUCCESS","first":547,"lines":["    )","}","","fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE"]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":555,"origin":"import","match":"std::process::ExitCode::FAILURE","first":550,"lines":["fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE","        }","    }","}"]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":619,"origin":"import","match":"std::process::ExitCode::SUCCESS","first":614,"lines":["    )","}","","fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE"]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":622,"origin":"import","match":"std::process::ExitCode::FAILURE","first":617,"lines":["fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE","        }","    }","}"]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":625,"origin":"import","match":"std::process::ExitCode::SUCCESS","first":620,"lines":["    )","}","","fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE"]},{"cap":"process_exec","path":"egui-demo/src/main.rs","line":628,"origin":"import","match":"std::process::ExitCode::FAILURE","first":623,"lines":["fn main() -> std::process::ExitCode {","    match run() {","        Ok(()) => std::process::ExitCode::SUCCESS,","        Err(e) => {","            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!(\"error: {e}\\n\"));","            std::process::ExitCode::FAILURE","        }","    }","}"]},{"cap":"process_exec","path":"src/bin/generate_css_demo.rs","line":667,"origin":"import","match":"std::process::exit","first":662,"lines":["fn main() {","    match run() {","        Ok(()) => {}","        Err(e) => {","            let _ = writeln!(io::stderr(), \"error: {e}\");","            std::process::exit(1);","        }","    }","}"]},{"cap":"process_exec","path":"src/bin/generate_css_demo.rs","line":780,"origin":"import","match":"std::process::exit","first":775,"lines":["fn main() {","    match run() {","        Ok(()) => {}","        Err(e) => {","            let _ = writeln!(io::stderr(), \"error: {e}\");","            std::process::exit(1);","        }","    }","}"]},{"cap":"process_exec","path":"src/bin/generate_css_demo.rs","line":843,"origin":"import","match":"std::process::exit","first":838,"lines":["fn main() {","    match run() {","        Ok(()) => {}","        Err(e) => {","            let _ = writeln!(io::stderr(), \"error: {e}\");","            std::process::exit(1);","        }","    }","}"]},{"cap":"process_exec","path":"src/bin/generate_css_demo.rs","line":908,"origin":"import","match":"std::process::exit","first":903,"lines":["fn main() {","    match run() {","        Ok(()) => {}","        Err(e) => {","            let _ = writeln!(io::stderr(), \"error: {e}\");","            std::process::exit(1);","        }","    }","}"]},{"cap":"system_time","path":"src/main.rs","line":3,"origin":"import","match":"std::time::Instant","first":1,"lines":["use std::io::{self, Write as _};","use std::process::ExitCode;","use std::time::{Duration, Instant};","","use crossterm::event::{self, Event, KeyCode, KeyEventKind, MouseEventKind};","use crossterm::event::{DisableMouseCapture, EnableMouseCapture};"]},{"cap":"system_time","path":"src/main.rs","line":3,"origin":"import","match":"std::time::Instant","first":1,"lines":["use std::io;","use std::sync::Arc;","use std::time::{Duration, Instant};","","use crossterm::event::{self, Event, KeyCode, KeyEventKind};","use crossterm::terminal::{"]},{"cap":"system_time","path":"src/main.rs","line":4,"origin":"import","match":"std::time::Instant","first":1,"lines":["use std::io::{self, Write as _};","use std::process::ExitCode;","use std::sync::Arc;","use std::time::{Duration, Instant};","","use crossterm::event::{self, Event, KeyCode, KeyEventKind};","use crossterm::terminal::{"]},{"cap":"system_time","path":"wasm-demo/www/app.js","line":187,"origin":"code_site","match":"performance.now","first":182,"lines":["","function animatedAction(fn) {","  state.prevRects = snapshotRects();","  fn();","  state.targetRects = resolveLayout();","  state.animStart = performance.now();","  render();","}",""]},{"cap":"system_time","path":"wasm-demo/www/app.js","line":189,"origin":"code_site","match":"performance.now","first":184,"lines":["","function animatedAction(fn) {","  state.prevRects = snapshotRects();","  fn();","  state.targetRects = resolveLayout();","  state.animStart = performance.now();","  render();","}",""]},{"cap":"system_time","path":"wasm-demo/www/app.js","line":192,"origin":"code_site","match":"performance.now","first":187,"lines":["","// -- Animation helpers --","","function animatedAction(fn) {","  fn();","  state.animStart = performance.now();","  render();","}",""]},{"cap":"system_time","path":"wasm-demo/www/app.js","line":192,"origin":"code_site","match":"performance.now","first":187,"lines":["","function animatedAction(fn) {","  state.prevRects = snapshotRects();","  fn();","  state.targetRects = resolveLayout();","  state.animStart = performance.now();","  render();","}",""]},{"cap":"system_time","path":"wasm-demo/www/app.js","line":232,"origin":"code_site","match":"performance.now","first":227,"lines":["","function animatedAction(fn) {","  state.prevRects = snapshotRects();","  fn();","  state.targetRects = resolveLayout();","  state.animStart = performance.now();","  render();","}",""]}],"history":[{"hash":"c50af8e6b452ade319bc17393595d040e37928f4","date":"2026-03-08","title":"initial release","rows":[]},{"hash":"d49828bf408c295012477893281080db430ac24c","date":"2026-03-10","title":"feat: add animated transitions, spatial focus, swap, and resize","rows":[38]},{"hash":"fca3bd1ea6ed0943dc29ee03c6aa8f3981f3b0e9","date":"2026-03-12","title":"chore(deps): upgrade panes 0.11, panes-ratatui 0.4.1, palette-core 0.8","rows":[38]},{"hash":"ac2e879e361f5e28e773a63325c92dbda650c41c","date":"2026-03-12","title":"feat: add CSS theme showcase generator","rows":[2,33,38]},{"hash":"dc9689f1ad9d9dd55322299b80ea1d52d6d6507d","date":"2026-03-12","title":"ci: add GitHub Pages deployment for CSS demo","rows":[2,33,38]},{"hash":"86c575d3c34105f514e8e581f4bf0c79fc70c06d","date":"2026-03-12","title":"refactor(main): audit remediation and CSS demo display fixes","rows":[1,34,15,39]},{"hash":"cc666a91d572318e83b1fb4a4885136e3a80069e","date":"2026-03-13","title":"feat(css-demo): add WCAG AA contrast toggle and upgrade palette-core","rows":[0,35,15,39]},{"hash":"8e95e774133c8a5cbd66c3530cbf331dd3ca9d8b","date":"2026-03-13","title":"ci(pages): bump actions to Node.js 22+ compatible versions","rows":[0,35,15,39]},{"hash":"36906e1936a6388f27bbb316eaabde73d1d10738","date":"2026-03-13","title":"feat(css-demo): elevate showcase with premium visual polish","rows":[0,36,15,39]},{"hash":"8815ac86b40cf727778581f70053a93c9b58d404","date":"2026-03-13","title":"feat(wasm-demo): add interactive layout engine demo for the browser","rows":[0,36,15,39,43]},{"hash":"a85c9ee566a98ae134138927fe23c840315d9d12","date":"2026-03-13","title":"chore: gitignore generated css-demo/ and wasm-demo/pkg/ artifacts","rows":[0,36,15,39,43]},{"hash":"39243a8a07dc986837dc65153c960082873bd165","date":"2026-03-13","title":"fix(wasm-demo): replace JsRegistry with local wasm_bindgen theme exports","rows":[0,36,15,39,41]},{"hash":"019a0c6aa7f88bce7ff6a110b3ed205c29c5096e","date":"2026-03-13","title":"feat(wasm-demo): add panel collapse toggle via 'c' key","rows":[0,36,15,39,41]},{"hash":"82171d13caceef2b8e6981362dad3f4adecf293c","date":"2026-03-14","title":"fix(wasm-demo): key animation snapshots by panel ID instead of index","rows":[0,36,15,39,40]},{"hash":"ac292fa230078159f67c5b5cfda79b2e248a0504","date":"2026-03-14","title":"Update README.md","rows":[0,36,15,39,40]},{"hash":"b3addd45f22aa8c327fcd27f292f98c607b1758e","date":"2026-03-22","title":"feat!: shared DemoState, multi-renderer support, and full panes API coverage","rows":[12,6,9,19,20,17,3,16,37,40]},{"hash":"d3e79516e619b529bcfa9ebe02f8c14306d65ff9","date":"2026-03-22","title":"feat!: CSS demo overlay + transitions, drag-to-resize, panes 0.17 APIs","rows":[14,8,11,25,26,17,4,16,37,40]},{"hash":"7dc6e6111286559ba17b6f08cceea8a5ef639536","date":"2026-03-22","title":"fix(wasm-demo): pass cell scale factor to JsLayoutEngine constructor","rows":[14,8,11,25,26,17,4,16,37,40]},{"hash":"59cb9d0cdaf3001e13acc8d7575cd9f792240b9f","date":"2026-03-22","title":"fix(wasm-demo): call themeList and themeCss on engine instance","rows":[14,8,11,25,26,17,4,16,37,40]},{"hash":"23ebcc5d705c4c0da0856866645e756a7e3088a9","date":"2026-03-22","title":"fix(wasm-demo): use pixel-scale cell factor for layout sizing","rows":[14,8,11,25,26,17,4,16,37,40]},{"hash":"b2516477b510b1161d69d0c42a847dc98b350d31","date":"2026-03-23","title":"feat!: wasm feature parity and code quality polish","rows":[13,7,10,27,28,17,4,16,37,44]},{"hash":"f46d897d224b5cb411463a4739e3e5e8a24f3f14","date":"2026-03-23","title":"feat!: wasm feature parity and code quality polish","rows":[13,7,10,27,28,17,4,16,37,44]},{"hash":"d3d46f43b0892e193e177535dfd2a332240831f4","date":"2026-03-23","title":"chore: updated deps","rows":[13,7,10,27,28,17,4,16,37,44]},{"hash":"59e06009c1dab90625d33145daf34148226f8103","date":"2026-03-27","title":"feat!: panes 0.18 native lerp and boundary collection","rows":[13,7,10,21,22,17,4,16,37,42]},{"hash":"c85e0c057bbe57114c90eff76351e05a5d4812b4","date":"2026-03-27","title":"chore: update deps and remove unused crates","rows":[13,7,10,21,22,17,4,16,37,42]},{"hash":"eaa871eb9c3f71ed2a553631070b9974a0b368d9","date":"2026-04-07","title":"chore: upgrade to eframe 0.34, taffy 0.10, panes-wasm 0.5","rows":[13,7,10,29,30,17,4,16,37,42]},{"hash":"f3a84fbc44700c247c7512c4116985f2bf86d510","date":"2026-04-12","title":"feat!(demo): upgrade panes and palette-core demos","rows":[13,7,10,31,32,18,5,16,37,42]},{"hash":"1903681c7945bdbdf204beab9d925ced98e868b1","date":"2026-04-12","title":"fix(css-demo): align dashboard nodes with emitted grid","rows":[13,7,10,31,32,18,5,16,37,42]},{"hash":"ccb20c43d096b642b11098b255b25eadb212074f","date":"2026-04-12","title":"fix(css-demo): enlarge gradient swatches","rows":[13,7,10,31,32,18,5,16,37,42]},{"hash":"7d3ac74c4edf29d2e92b50d854c274fd9823844a","date":"2026-10-22","title":"chore: upgrade to panes 0.22, taffy 0.15, eframe 0.37, palette-core 0.15","rows":[13,7,10,31,32,18,5,16,37,42]},{"hash":"6797d32ae371143231d435fcf79bd50ef0a3c099","date":"2026-10-23","title":"refactor: use palette-core egui theming and Color::is_light","rows":[13,7,10,23,24,18,5,16,37,42]},{"hash":"c2478f1a9787c6641ca6e5dd53071f0172a6493c","date":"2026-12-06","title":"chore: upgrade to panes 0.24, taffy 0.16, eframe 0.38, palette-core 0.16","rows":[13,7,10,23,24,18,5,16,37,42]}]}
+</script>
+<script>
+const byId = id => document.getElementById(id);
+const {sites,history:revisions} = JSON.parse(byId('dataset').textContent);
+const repo = 'https://github.com/jostled-org/p3-demo';
+const series = ['file_write','file_read','process_exec','system_time'];
+const language = row => row.path.endsWith('.js') ? 'javascript' : 'rust';
+const count = (rev,cap) => rev.rows.filter(i => sites[i].cap === cap).length;
+const short = rev => rev.hash.slice(0,7);
+const date = rev => new Date(rev.date+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+const firstWrite = revisions.findIndex(r => count(r,'file_write') > 0);
+let index = firstWrite, filter = null, lang = 'all', selected = null;
+function node(tag,text,cls) {
+  const el = document.createElement(tag);
+  if(text != null) el.textContent = text;
+  if(cls) el.className = cls;
+  return el;
+}
+function explain(row) {
+  if(row.cap === 'file_write') return 'Saving the layout creates its parent directory if needed. The first match for this call is in '+short(revisions[firstWrite])+'.';
+  if(row.match.includes('ExitCode')) return 'Pedant groups ExitCode under process_exec. Here it names a program exit status. This match alone does not establish that a child process ran.';
+  if(row.match.endsWith('::exit')) return 'This call exits the program. The process_exec category also covers process control.';
+  if(row.match.endsWith('::create')) return 'Pedant reports file_read for this filesystem reference. The call itself creates or truncates the snapshot file. Read the surrounding code when interpreting broad categories.';
+  if(row.match.endsWith('::open')) return 'Restoring a saved layout opens the snapshot file and reads the stored panel arrangement.';
+  if(row.cap === 'file_read') return 'The CSS generator imports filesystem utilities. An import shows which API is available. The call sites determine how it is used.';
+  if(language(row)==='javascript') return 'The browser records the start time of a panel animation with performance.now(). Pedant recognizes this JavaScript timing call.';
+  return 'The terminal demo imports Instant to measure elapsed time during layout transitions.';
+}
+function buildBars() {
+  revisions.forEach((rev,i) => {
+    const bar=node('button',null,'bar');
+    bar.title = [short(rev),date(rev),rev.rows.length+' findings',rev.title].join(' · ');
+    bar.setAttribute('aria-label',bar.title);
+    for(const cap of series.slice().reverse()) {
+      const n=count(rev,cap);
+      if(!n) continue;
+      const segment=node('i');
+      segment.dataset.cap=cap;
+      segment.style.height=(10*n)+'%';
+      bar.append(segment);
+    }
+    bar.onclick=()=>selectRevision(i);
+    bar.onkeydown=e=>{
+      const target = {ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:revisions.length-1}[e.key];
+      if(!revisions[target]) return;
+      e.preventDefault();
+      selectRevision(target);
+      byId('bars').children[target].focus();
+    };
+    byId('bars').append(bar);
+  });
+}
+function buildCategories() {
+  const heading=node('div',null,'categories');
+  heading.append(node('span','Category'),node('span','Hits'),node('span','Δ'));
+  byId('categories').append(heading);
+  for(const cap of series) {
+    const btn=node('button',null,'categories');
+    btn.dataset.cap=cap;
+    btn.onclick=()=>{
+      filter=filter===cap?null:cap;
+      updateFilters();
+    };
+    byId('categories').append(btn);
+  }
+}
+function updateFilters() {
+  const rev=revisions[index], previous=revisions[index-1];
+  for(const segment of byId('bars').querySelectorAll('i')) segment.classList.toggle('dim',Boolean(filter && segment.dataset.cap!==filter));
+  for(const btn of byId('categories').querySelectorAll('button')) {
+    const cap=btn.dataset.cap;
+    const n=count(rev,cap), before=previous?count(previous,cap):0;
+    const delta=n-before;
+    const name=node('span',cap,'key mono');
+    if(previous && n && !before) name.append(node('span','New','new'));
+    const change=previous && delta ? (delta>0?'+':'')+delta : '—';
+    btn.replaceChildren(name,node('span',n),node('span',change,delta?'delta':'muted'));
+    btn.setAttribute('aria-pressed',filter===cap);
+    btn.setAttribute('aria-label',cap+', '+n+' matches, '+(previous?'change '+delta:'initial revision'));
+  }
+  byId('clear').hidden=!filter && lang==='all';
+  for(const btn of document.querySelectorAll('.toolbar button')) btn.setAttribute('aria-pressed',btn.id===lang);
+  const visible=rev.rows.filter(i => (!filter || sites[i].cap===filter) && (lang==='all'||language(sites[i])===lang));
+  byId('total').textContent=visible.length+' of '+rev.rows.length;
+  const list=byId('list');
+  list.replaceChildren();
+  if(!visible.length) list.append(node('p',rev.rows.length?'No matches for these filters. Clear the filter or choose another revision.':'No capability patterns matched at this revision.','empty'));
+  for(const id of visible) {
+    const row=sites[id], btn=node('button',null,'row');
+    btn.dataset.cap=row.cap;
+    btn.dataset.id=id;
+    btn.title=row.path+' · '+row.match;
+    btn.append(node('span',row.cap,'key'),node('span',row.path),node('span',row.line));
+    btn.onclick=()=>{
+      inspect(id);
+      if(matchMedia('(max-width:1050px)').matches) byId('evidence').scrollIntoView({block:'nearest'});
+    };
+    list.append(btn);
+  }
+  inspect(visible.includes(selected)?selected:visible[0]);
+  list.scrollTop=0;
+  const active=list.querySelector('[aria-current=true]');
+  if(active && active.getBoundingClientRect().bottom>list.getBoundingClientRect().bottom)
+    list.scrollTop=active.getBoundingClientRect().bottom-list.getBoundingClientRect().bottom;
+}
+function inspect(id) {
+  selected=id;
+  const box=byId('evidence');
+  box.replaceChildren();
+  for(const btn of byId('list').querySelectorAll('button')) btn.setAttribute('aria-current',Number(btn.dataset.id)===id);
+  const row=sites[id];
+  if(!row) {
+    box.append(node('p','Select a finding to inspect its source.','empty'));
+    return;
+  }
+  box.dataset.cap=row.cap;
+  const head=node('div',null,'head between');
+  const path=node('code',row.path+'#L'+row.line);
+  path.id='path';
+  const link=node('a','Source ↗');
+  link.href=repo+'/blob/'+revisions[index].hash+'/'+row.path+'#L'+row.line;
+  link.target='_blank';
+  link.rel='noopener';
+  head.append(path,link);
+  const source=node('pre'), code=node('code');
+  source.id='source';
+  row.lines.forEach((text,i)=>{
+    const n=row.first+i, hit=n===row.line;
+    const line=node('span',text || ' ',hit?'line hit':'line');
+    line.dataset.n=n;
+    if(hit && text.includes(row.match)) {
+      const start=text.indexOf(row.match);
+      line.replaceChildren(text.slice(0,start),node('mark',row.match),text.slice(start+row.match.length));
+    }
+    code.append(line);
+  });
+  source.append(code);
+  const context=node('div',null,'context'), title=node('div',null,'between');
+  const origin=node('span','Pedant origin · '+row.origin);
+  origin.id='origin';
+  title.append(node('b',row.cap,'key mono'),origin);
+  context.append(title,node('p',explain(row)));
+  box.append(head,source,context);
+  const mark=source.querySelector('mark');
+  if(mark) source.scrollLeft=Math.max(0,mark.getBoundingClientRect().right-source.getBoundingClientRect().right+16);
+}
+function selectRevision(i) {
+  index=i;
+  const rev=revisions[i], prev=revisions[i-1];
+  byId('revision').textContent=short(rev);
+  byId('summary').textContent=i===firstWrite
+    ? 'Pedant first detected file_write when P3 added layout persistence.'
+    : date(rev)+' · '+rev.rows.length+' findings across '+new Set(rev.rows.map(id=>sites[id].cap)).size+' capabilities in p3-demo.';
+  byId('position').textContent=date(rev)+'  ·  '+(i+1)+' / '+revisions.length;
+  byId('subject').textContent=rev.title;
+  byId('subject').title=rev.title;
+  byId('commit').href=repo+'/commit/'+rev.hash;
+  byId('baseline').textContent=prev?'Change since '+short(prev)+' · '+prev.rows.length+' → '+rev.rows.length+' findings':'First revision · no comparison';
+  byId('verdict').textContent='0 gate verdicts';
+  byId('previous').disabled=!prev;
+  byId('next').disabled=byId('latest').disabled=i===revisions.length-1;
+  Array.from(byId('bars').children).forEach((bar,j)=>{
+    bar.setAttribute('aria-pressed',j===i);
+    bar.tabIndex=j===i?0:-1;
+  });
+  updateFilters();
+}
+byId('about').onclick=()=>byId('info').showModal();
+byId('theme').onchange=e=>document.documentElement.dataset.theme=e.target.value;
+byId('previous').onclick=()=>selectRevision(index-1);
+byId('next').onclick=()=>selectRevision(index+1);
+byId('latest').onclick=()=>selectRevision(revisions.length-1);
+byId('clear').onclick=()=>{filter=null;lang='all';updateFilters()};
+byId('reset').onclick=()=>{filter='file_write';lang='all';selected=null;selectRevision(firstWrite)};
+const splitter=byId('split');
+function resize(percent) {
+  const value=Math.max(38,Math.min(62,Math.round(percent)));
+  splitter.parentElement.style.setProperty('--share',value+'%');
+  splitter.setAttribute('aria-valuenow',value);
+}
+splitter.onpointerdown=e=>splitter.setPointerCapture(e.pointerId);
+splitter.onpointermove=e=>{
+  if(!splitter.hasPointerCapture(e.pointerId)) return;
+  const bounds=splitter.parentElement.getBoundingClientRect();
+  resize(100*(e.clientX-bounds.left)/bounds.width);
+};
+splitter.ondblclick=()=>resize(48);
+splitter.onkeydown=e=>{
+  const current=Number(splitter.getAttribute('aria-valuenow'));
+  const value={ArrowLeft:current-2,ArrowRight:current+2,Home:38,End:62,Enter:48}[e.key];
+  if(value===undefined) return;
+  e.preventDefault();
+  resize(value);
+};
+for(const btn of document.querySelectorAll('.toolbar button')) btn.onclick=()=>{lang=btn.id;updateFilters()};
+buildBars();
+buildCategories();
+selectRevision(firstWrite);
+</script>
+</body>
+</html>

@@ -353,6 +353,7 @@ body {
   letter-spacing: -0.02em;
   color: var(--text-title);
 }
+.header a { color: var(--fg); font-size: .85rem; }
 .header select {
   background: var(--bg-dark);
   color: var(--fg);
@@ -693,6 +694,7 @@ fn body_content(theme_options: &str, gradient_names: &[Box<str>]) -> String {
         html,
         r#"  <header class="header">
     <h1>palette-core CSS Theme Showcase</h1>
+    <a href="dashboard/">Capability history</a>
     <label for="theme-select">Theme:</label>
     <select id="theme-select">
 {theme_options}

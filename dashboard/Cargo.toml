@@ -1,0 +1,33 @@
+[package]
+name = "p3-dashboard"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+panes.workspace = true
+panes-charts = "0.1.2"
+panes-widgets = { version = "0.3", default-features = false }
+palette-core.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+leptos = { version = "0.8.23", default-features = false, features = ["csr"] }
+panes-leptos = { version = "0.1.2", features = ["charts", "widgets"] }
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = ["PointerEvent", "KeyboardEvent", "HtmlElement"] }
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+syntect = { version = "5.3", default-features = false, features = ["default-syntaxes", "regex-fancy"] }
+palette-core = { workspace = true, features = ["syntect"] }
