@@ -83,3 +83,7 @@ bash dashboard/tests/highlight.sh
 ```
 
 After building the dashboard, start ChromeDriver on port 9515 and run `bash dashboard/tests/browser.sh` in another terminal. Set `CHROMEDRIVER_PORT` to use a different port.
+
+## License
+
+Choose either the [MIT license](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE).
