@@ -1,8 +1,8 @@
 :root {
   --panel:var(--bg); --ink:var(--fg); --soft:color-mix(in srgb,var(--ink) 80%,var(--panel));
   --edge:color-mix(in srgb,var(--ink) 19%,var(--panel)); --code:var(--fg);
-  --accent:var(--success); --sel:var(--bg-hi); --proc:var(--ansi-magenta); --read:var(--ansi-blue);
-  --series-0:var(--success); --series-1:var(--read); --series-2:var(--proc); --series-3:var(--ansi-yellow);
+  --accent:var(--success); --sel:var(--bg-hi); --env:var(--ansi-magenta); --read:var(--ansi-blue);
+  --series-0:var(--success); --series-1:var(--read); --series-2:var(--env); --series-3:var(--ansi-yellow);
   --series-4:var(--ansi-cyan); --series-5:var(--ansi-red); --series-6:var(--ansi-green); --series-7:var(--info);
   --pl-bg:var(--panel); --pl-ink:var(--ink); --pl-grid:var(--edge); --pl-accent:var(--accent);
   --pl-alert:var(--error); --pl-success:var(--success); --pl-warning:var(--warning);
@@ -44,7 +44,7 @@ select,.outline,dialog {border:1px solid var(--edge);background:var(--panel)}
 #subject {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
 #commit {white-space:nowrap}
 #categories {padding:0 12px 11px}
-.categories {display:grid;grid-template-columns:1fr 44px 50px;text-align:right;align-items:center;width:100%;padding:9px 10px;gap:7px}
+.categories {display:grid;grid-template-columns:1fr 44px 50px;text-align:right;align-items:center;width:100%;padding:6px 10px;gap:7px}
 .categories:first-child {font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);padding:0 10px 5px}
 .categories span:first-child {text-align:left}
 .key {gap:9px}
@@ -92,7 +92,7 @@ dialog a {display:inline-block;margin-right:16px}
   .intro {margin:20px 0 14px;align-items:start;gap:15px}
   .head,.footer {padding:10px 12px}
   .head {min-height:50px}
-  .categories {padding:8px 5px}
+  .categories {padding:5px 5px}
   #categories {padding:0 8px 8px}
   .footer {min-height:42px}
   .actions {width:100%}
@@ -142,10 +142,22 @@ dialog a {display:inline-block;margin-right:16px}
   .top {height:582px}
   .chart {height:162px;padding:0 5px}
   #theme {max-width:140px}
-  #findings .head {gap:4px}
+  #findings .head {gap:4px;flex-wrap:wrap}
   #list .pl-cell button {font-size:12px;padding:9px 2px}
   #list .pl-row {padding:0 5px}
   #list .pl-cell:first-child {min-width:113px}
   .toolbar .pl-control button {padding:7px 5px}
   #source {min-height:224px}
+}
+.literal {font:550 11px system-ui;color:var(--soft)}
+.toolbar .pl-control .pl-pair {gap:5px}
+.toolbar .pl-control .pl-pair>span {flex:none}
+.toolbar .pl-pair>span:last-child {color:var(--soft);font-weight:450}
+.toolbar [aria-selected=true] .pl-pair>span:last-child {color:var(--accent)}
+footer details {max-width:70ch}
+footer summary {cursor:pointer;color:var(--accent)}
+footer details p {margin-top:6px}
+@media(max-width:390px){
+  .toolbar .pl-control .pl-pair {gap:3px}
+  .toolbar .pl-control button {font-size:11px;padding:6px 4px}
 }

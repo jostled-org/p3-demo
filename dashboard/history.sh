@@ -5,7 +5,7 @@ cd "$(git rev-parse --show-toplevel)"
 repo=$PWD
 head=$(git rev-parse --verify --end-of-options "${1:-HEAD}^{commit}")
 analyzer=$(pedant --version)
-[[ $analyzer == 'pedant 0.34.0' ]] || { echo "Expected pedant 0.34.0, found $analyzer" >&2; exit 1; }
+[[ $analyzer == 'pedant 0.36.0' ]] || { echo "Expected pedant 0.36.0, found $analyzer" >&2; exit 1; }
 [[ $(git rev-parse --is-shallow-repository) == false ]] || { echo "Full history required" >&2; exit 1; }
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT

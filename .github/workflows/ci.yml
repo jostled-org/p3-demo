@@ -28,6 +28,6 @@ jobs:
         with:
           fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo install pedant --locked --version '=0.34.0'
+      - run: cargo install pedant --locked --version '=0.36.0'
       - run: bash dashboard/tests/history-build.sh
       - run: bash dashboard/tests/highlight.sh

@@ -76,26 +76,29 @@ fn styled_line(text: &str, tokens: Option<&crate::data::TokenLine>) -> AnyView {
 }
 
 fn explain(f: &Finding) -> String {
+    if f.cap.as_ref() == "network" && f.origin.as_ref() == "string_literal" {
+        return "This URL formats a GitHub link. The string alone provides no evidence of a network request.".to_owned();
+    }
     let context = match f.evidence.as_ref() {
+        "fs::write" => "The CSS generator writes the HTML to the requested output file.",
+        "fs::create_dir_all" => {
+            "The CSS generator prepares the output directory before writing HTML."
+        }
+        "std::env::var_os" => "The layout saver reads HOME to locate the snapshot file.",
         "std::fs::create_dir_all" if f.path.ends_with("persist.rs") => {
             "Saving the layout creates its parent directory if needed."
         }
-        evidence if evidence.contains("ExitCode") => {
-            "ExitCode describes a program’s exit status. This match alone cannot establish that a child process ran."
-        }
-        "std::process::exit" => {
-            "This call exits the program. The process_exec category also covers process control."
-        }
-        "std::fs::File::create" => {
-            "The detector groups this reference under file_read. The call itself creates or truncates the snapshot file."
-        }
+        "std::fs::File::create" => "Saving the layout creates or truncates the snapshot file.",
         "std::fs::File::open" if f.path.ends_with("persist.rs") => {
             "Restoring the layout opens the snapshot file to read the stored panel arrangement."
         }
         "performance.now" if f.path.ends_with("app.js") => {
             "The browser records the start time of a panel animation."
         }
-        "std::time::Instant" => "Instant measures elapsed time during layout transitions.",
+        "std::time::Instant" => {
+            "This import makes the clock type available for layout transitions."
+        }
+        "Instant::now" => "The renderer records the start of a layout transition.",
         _ => "Review the surrounding code to determine how this API is used.",
     };
     format!("{} — {context}", f.evidence)

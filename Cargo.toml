@@ -15,7 +15,7 @@ path = "src/bin/generate_css_demo.rs"
 [dependencies]
 panes.workspace = true
 panes-css.workspace = true
-panes-ratatui = "0.6.4"
+panes-ratatui = "0.6.5"
 palette-core = { workspace = true, features = ["terminal"] }
 ratatui = "0.30"
 crossterm = "0.29"
@@ -32,6 +32,6 @@ panic = "deny"
 unreachable = "deny"
 
 [workspace.dependencies]
-panes = "0.26"
-panes-css = "0.15"
-palette-core = "0.16.2"
+panes = "0.26.1"
+panes-css = "0.15.1"
+palette-core = "0.16.4"

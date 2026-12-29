@@ -14,14 +14,16 @@ Explore [panes](https://github.com/jostled-org/panes) layouts, widgets and chart
 
 ## Capability history
 
-**When did Pedant first detect file writes?** Choose **Trace file writes**. At [`b3addd4`](https://github.com/jostled-org/p3-demo/blob/b3addd45f22aa8c327fcd27f292f98c607b1758e/demo-presets/src/persist.rs#L19), the layout saver calls `create_dir_all` to make the directory for a snapshot. Step back one revision and the filter returns zero matches. Step forward to see the call again.
+**When did Pedant first detect file writes?** Choose **Trace file writes**. On March 12, 2026, [`ac2e879`](https://github.com/jostled-org/p3-demo/blob/ac2e879e361f5e28e773a63325c92dbda650c41c/src/bin/generate_css_demo.rs#L655) added the CSS generator. It prepares an output directory with `fs::create_dir_all` and saves HTML with `fs::write`. Step back one revision to see the write count drop to zero.
 
-**What does “New” mean?** The parent scan had no matches in that category. Pedant 0.34.0 missed an [earlier `fs::write` in the CSS generator](https://github.com/jostled-org/p3-demo/blob/ac2e879e361f5e28e773a63325c92dbda650c41c/src/bin/generate_css_demo.rs#L655). See **About this data** or [Pedant issue #90](https://github.com/jostled-org/pedant/issues/90) for known limitations.
+**Why did that date change?** [Pedant #90](https://github.com/jostled-org/pedant/issues/90) fixed detection through Rust imports. Earlier scans missed the generator and first reported writes ten days later, when [`b3addd4`](https://github.com/jostled-org/p3-demo/blob/b3addd45f22aa8c327fcd27f292f98c607b1758e/demo-presets/src/persist.rs#L8) added layout snapshots. That revision introduces `env_access` and `file_read` as the demo looks up `HOME` and opens saved layouts.
 
-![The dashboard shows ten findings at b3addd4 and highlights create_dir_all in the layout saver.](dashboard/preview.png)
+![The dashboard shows four findings at ac2e879 and highlights fs::write in the CSS generator.](dashboard/preview.png)
+
+**What does “New” mean?** Pedant’s diff identified a capability that was absent in the parent scan. The chart counts individual findings. For example, the dashboard’s GitHub links appear as two `network` findings labeled **URLs only**. Those strings contribute to an informational gate verdict without establishing a new network capability.
 
 - Select a bar or focus the chart and use `←` / `→`. `Home` and `End` jump to the ends of the timeline. **Latest** selects the last commit included in the build.
-- Combine a capability with a language tab. **Clear filter** resets both. Select a row or press `Enter` in the grid to inspect the source at that revision.
+- Select a capability to see the matching counts on the **All**, **Rust** and **JavaScript** tabs. Choose a language to narrow the grid. **Clear filter** resets both filters. Select a row or press `Enter` in the grid to inspect its source.
 - Change the theme to recolor the chart and syntax highlighting. On wide screens, drag the divider or focus it and use `←` / `→`. Press `Enter` to reset the split.
 
 The build scans committed Rust application sources and `wasm-demo/www/app.js` in first-parent order through `HEAD`. It excludes working tree edits, tests, dependencies and generated bindings. Pedant supplies syntactic matches, category changes and default gate verdicts. Syntect identifies source tokens at build time. A missing historical scan breaks the comparison with its neighbors. A failed scan at `HEAD` stops the build.
@@ -55,7 +57,7 @@ Use a full Git checkout with Rust, Bash, jq and base64. From the workspace root,
 
 ```sh
 rustup target add wasm32-unknown-unknown
-cargo install pedant --locked --version '=0.34.0'
+cargo install pedant --locked --version '=0.36.0'
 version=$(cargo tree --locked -p wasm-bindgen --target wasm32-unknown-unknown --depth 0 --prefix none --format '{p}' | awk 'NR == 1 {print substr($2, 2)}')
 cargo install wasm-bindgen-cli --locked --version "=$version" --root target/tools
 bash dashboard/build.sh

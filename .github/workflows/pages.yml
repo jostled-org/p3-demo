@@ -38,7 +38,7 @@ jobs:
         run: |
           version=$(cargo tree --locked -p wasm-bindgen --target wasm32-unknown-unknown --depth 0 --prefix none --format '{p}' | awk 'NR == 1 {print substr($2, 2)}')
           cargo install wasm-bindgen-cli --locked --version "=$version"
-          cargo install pedant --locked --version '=0.34.0'
+          cargo install pedant --locked --version '=0.36.0'
 
       - run: cargo run --locked --release --bin generate-css-demo -- _site/index.html
 

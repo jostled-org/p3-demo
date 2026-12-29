@@ -4,7 +4,7 @@
 
 **When did Pedant first detect file writes?** The prototype traces the first reported `file_write` to layout persistence. Pedant 0.34.0 missed an earlier `fs::write` in the CSS generator. [Pedant issue #90](https://github.com/jostled-org/pedant/issues/90) documents the limitation.
 
-This design uses a frozen snapshot. See the [current dashboard and build instructions](../../README.md#capability-history) for the Rust implementation.
+This prototype preserves the original Pedant 0.34.0 snapshot. The [current dashboard](../../README.md#capability-history) includes the fix for #90 and traces the first match to the CSS generator ten days earlier.
 
 ![Capability history with the first reported file_write selected](preview.png)
 

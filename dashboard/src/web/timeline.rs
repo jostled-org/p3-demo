@@ -143,6 +143,7 @@ pub(super) fn categories(app: RwSignal<Dashboard>) -> impl IntoView {
 fn category(app: RwSignal<Dashboard>, i: usize, name: Arc<str>) -> impl IntoView {
     let cap = StoredValue::new(name);
     let active = move || app.with(|a| a.filter() == Some(&cap.get_value()));
+    let urls = move || cap.get_value().as_ref() == "network" && app.with(Dashboard::urls_only);
     let new = move || {
         app.with(|a| {
             a.current().scan.as_ref().is_some_and(|s| {
@@ -167,7 +168,10 @@ fn category(app: RwSignal<Dashboard>, i: usize, name: Arc<str>) -> impl IntoView
     view! {
       <button class="categories" data-cap=cap.get_value().to_string() style=format!("--series:var(--series-{})",i%8)
         aria-pressed=move||active().to_string() on:click=move|_|app.update(|a|a.toggle(&cap.get_value()))>
-        <span class="key mono">{cap.get_value().to_string()}<span class="new" hidden=move||!new()>"New"</span></span>
+        <span class="key mono">{cap.get_value().to_string()}
+          <span class="new" hidden=move||!new()>"New"</span>
+          <span class="literal" hidden=move||!urls()>"URLs only"</span>
+        </span>
         <span>{hits}</span><span class="delta">{delta}</span>
       </button>
     }

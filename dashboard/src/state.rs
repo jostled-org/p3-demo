@@ -42,9 +42,10 @@ impl Dashboard {
         categories.sort_by_key(|name| match name.as_ref() {
             "file_write" => 0,
             "file_read" => 1,
-            "process_exec" => 2,
+            "env_access" => 2,
             "system_time" => 3,
-            _ => 4,
+            "network" => 4,
+            _ => 5,
         });
         let first_write = data.history.iter().position(|r| {
             r.scan.as_ref().is_some_and(|s| {
@@ -113,15 +114,42 @@ impl Dashboard {
         Some(self.count(self.index, cap)? as isize - self.count(previous, cap)? as isize)
     }
 
-    pub fn visible(&self) -> impl Iterator<Item = (usize, &Finding)> {
+    fn findings(&self) -> impl Iterator<Item = (usize, &Finding)> {
         self.current()
             .scan
             .iter()
             .flat_map(|s| s.rows.iter())
             .map(|&i| (i, &self.data.sites[i]))
-            .filter(|(_, f)| {
-                self.language.matches(f) && self.filter().is_none_or(|cap| cap == f.cap.as_ref())
-            })
+    }
+
+    pub fn urls_only(&self) -> bool {
+        let mut network = self
+            .findings()
+            .filter(|(_, f)| f.cap.as_ref() == "network")
+            .peekable();
+        network.peek().is_some() && network.all(|(_, f)| f.origin.as_ref() == "string_literal")
+    }
+
+    fn matching_category(&self) -> impl Iterator<Item = (usize, &Finding)> {
+        self.findings()
+            .filter(|(_, f)| self.filter().is_none_or(|cap| cap == f.cap.as_ref()))
+    }
+
+    /// Tab counts include the category filter, independent of the selected language.
+    pub fn language_counts(&self) -> Option<[usize; 3]> {
+        self.current().scan.as_ref()?;
+        Some(
+            [Language::All, Language::Rust, Language::JavaScript].map(|lang| {
+                self.matching_category()
+                    .filter(|(_, f)| lang.matches(f))
+                    .count()
+            }),
+        )
+    }
+
+    pub fn visible(&self) -> impl Iterator<Item = (usize, &Finding)> {
+        self.matching_category()
+            .filter(|(_, f)| self.language.matches(f))
     }
 
     pub fn select(&mut self, id: usize) {
@@ -169,7 +197,8 @@ impl Dashboard {
     fn select_write(&mut self) {
         let write = self
             .visible()
-            .find(|(_, site)| site.cap.as_ref() == "file_write")
+            .filter(|(_, site)| site.cap.as_ref() == "file_write")
+            .min_by_key(|(_, site)| !site.evidence.ends_with("fs::write"))
             .map(|(id, _)| id);
         self.selected = write.or_else(|| self.visible().next().map(|(id, _)| id));
     }

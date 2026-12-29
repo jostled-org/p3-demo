@@ -31,36 +31,49 @@ pub(super) fn panel(board: Board) -> impl IntoView {
     }
 }
 
+fn language_key(app: &Dashboard) -> u64 {
+    match app.active_language() {
+        Language::All => 1,
+        Language::Rust => 2,
+        Language::JavaScript => 3,
+    }
+}
+
+fn language_tabs(app: &Dashboard) -> Result<Arc<Widget>, ControlError> {
+    let labels = app
+        .language_counts()
+        .map(|counts| counts.map(|n| n.to_string()));
+    let items = std::array::from_fn::<_, 3, _>(|i| {
+        let count = labels.as_ref().map_or("—", |values| values[i].as_str());
+        LANGUAGES[i].with_value(count)
+    });
+    let tabs = Choices::new(ChoiceMode::Tabs, &items, Some(language_key(app)))?;
+    Ok(Arc::new(Widget::choices(2, "Language", &tabs)))
+}
+
+fn change_language(app: &mut Dashboard, event: ControlEvent) -> Result<(), ControlError> {
+    let mut tabs = Choices::new(ChoiceMode::Tabs, &LANGUAGES, Some(language_key(app)))?;
+    tabs.apply(event.intent, &event.text)?;
+    app.language(match tabs.cursor() {
+        Some(1) => Language::All,
+        Some(2) => Language::Rust,
+        Some(3) => Language::JavaScript,
+        _ => return Err(ControlError::InvalidValue),
+    });
+    Ok(())
+}
+
 fn language(board: Board) -> Result<AnyView, ControlError> {
     let app = board.app;
-    let choices = RwSignal::new(Choices::new(ChoiceMode::Tabs, &LANGUAGES, Some(1))?);
-    Effect::new(move |_| {
-        let key = app.with(|a| match a.active_language() {
-            Language::All => 1,
-            Language::Rust => 2,
-            Language::JavaScript => 3,
-        });
-        if choices.with_untracked(|c| c.selected()) != Some(key) {
-            choices.update(|c| {
-                c.choose(key);
-            });
-        }
+    let tabs = RwSignal::new(app.with_untracked(language_tabs)?);
+    Effect::new(move |_| match app.with(language_tabs) {
+        Ok(next) => tabs.set(next),
+        Err(e) => board.error.set(e.to_string()),
     });
-    let tabs =
-        Signal::derive(move || choices.with(|c| Arc::new(Widget::choices(2, "Language", c))));
     let action = Callback::new(move |event: ControlEvent| {
-        choices.update(|c| {
-            if let Err(e) = c.apply(event.intent, &event.text) {
-                board.error.set(e.to_string());
-            }
-        });
-        let language = match event.intent {
-            Intent::Choose(1) => Language::All,
-            Intent::Choose(2) => Language::Rust,
-            Intent::Choose(3) => Language::JavaScript,
-            _ => return,
-        };
-        app.update(|a| a.language(language));
+        if let Some(Err(err)) = app.try_update(|a| change_language(a, event)) {
+            board.error.set(err.to_string());
+        }
     });
     Ok(view! {<div class="toolbar"><Control view=tabs on_action=action/></div>}.into_any())
 }

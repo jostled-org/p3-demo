@@ -7,7 +7,7 @@ publish = false
 [dependencies]
 demo-presets = { path = "../demo-presets" }
 panes.workspace = true
-panes-egui = "0.9.3"
+panes-egui = "0.9.4"
 palette-core = { workspace = true, features = ["egui"] }
 eframe = "0.38"
 

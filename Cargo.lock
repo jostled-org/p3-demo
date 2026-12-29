@@ -3390,9 +3390,9 @@ dependencies = [
 
 [[package]]
 name = "palette-core"
-version = "0.16.2"
+version = "0.16.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "32b71167e3353822669a1ed4fdcb22a577ac909bd92532ab9352747c618b82c3"
+checksum = "3a75bb8ae7ccbca2a15a520139d599eb04b4c8078891da37f69038c5c2c717dc"
 dependencies = [
  "egui",
  "pastey",
@@ -3426,9 +3426,9 @@ dependencies = [
 
 [[package]]
 name = "panes"
-version = "0.26.0"
+version = "0.26.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "860c1cdf4ccb28ed23214a0dbfcd5b7be87c50bfa52a1e211072d0284afe6150"
+checksum = "0ca2432977181b581811c6cbd05120eac98ffe42c7b75ff8b2f560572f2d8578"
 dependencies = [
  "rustc-hash 2.1.4",
  "serde",
@@ -3438,9 +3438,9 @@ dependencies = [
 
 [[package]]
 name = "panes-charts"
-version = "0.1.2"
+version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3f510454349ec57f9e6244ea5250c0f12c43fa40b5e4f4aac6572a9be71f8a1b"
+checksum = "32bae7d6428965d816179fcc51a7a8fd797c9f5d42771d5c651718425816fd3d"
 dependencies = [
  "panes",
  "thiserror 2.0.21",
@@ -3448,9 +3448,9 @@ dependencies = [
 
 [[package]]
 name = "panes-css"
-version = "0.15.0"
+version = "0.15.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "45381e9bdf81f06b278131e8f9e53cc4da5af47d0b44ad5d30c87e9070d826e5"
+checksum = "66af46b3830e033610d0c03f602738a75b2e20367a7cb7d3aa39c4f3b8606022"
 dependencies = [
  "panes",
  "taffy",
@@ -3473,9 +3473,9 @@ dependencies = [
 
 [[package]]
 name = "panes-egui"
-version = "0.9.3"
+version = "0.9.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f082d78c1a832ac8f7bf951acbeba84de55f03d2e1d1cdbd1b5097110a46200f"
+checksum = "72ea4c48e5acb993c18dea6be68ca7b09c27c334a8aa27627c56cb6dd745f321"
 dependencies = [
  "egui",
  "panes",
@@ -3494,9 +3494,9 @@ dependencies = [
 
 [[package]]
 name = "panes-leptos"
-version = "0.1.2"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f7eff427f96f299c45a5a195dbaf5e5422072b853fb7383725944b4e1202d598"
+checksum = "8afef59d8383f08e91f8e7a96a6c179c4ee1d963700a11283e0984a8bf4885e6"
 dependencies = [
  "leptos",
  "panes",
@@ -3510,9 +3510,9 @@ dependencies = [
 
 [[package]]
 name = "panes-ratatui"
-version = "0.6.4"
+version = "0.6.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d1834836e9a128b4276b2f174fcbe38d914a20211b83b7677c1f2bb238196f08"
+checksum = "ca2c0bbd8fd1977ae41eb335b2f5d70b1ab98821d95144d407c34517676d8b9c"
 dependencies = [
  "panes",
  "ratatui",
@@ -3520,9 +3520,9 @@ dependencies = [
 
 [[package]]
 name = "panes-wasm"
-version = "0.8.0"
+version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8458b6cb44de7cace5b342214c27afda38b6237abafa4a9f2a2e62af6c85517"
+checksum = "edd63761ef76e225efe7d239ab3d56d8aaf9db71a9bd31b9b673dd6aeaa23f71"
 dependencies = [
  "panes",
  "serde",
@@ -3544,9 +3544,9 @@ dependencies = [
 
 [[package]]
 name = "panes-widgets"
-version = "0.3.0"
+version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "060a9b6a9f427718e1b03a57e70cffdbec4b68a8009cdb010c283f7db7584081"
+checksum = "bdf8f434a0d670ab1266badf430239bb846c62a608ee3fcf671ee4a2ad7f54d3"
 dependencies = [
  "panes",
  "thiserror 2.0.21",

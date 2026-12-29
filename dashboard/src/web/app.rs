@@ -35,7 +35,8 @@ fn dashboard(board: Board) -> impl IntoView {
         board.app.with(|a| match a.total() {
             None => "Scan unavailable for this revision.".to_owned(),
             Some(_) if Some(a.index()) == a.first_write() => {
-                "Pedant first detected file_write when P3 added layout persistence.".to_owned()
+                "Pedant first detected file writes when the CSS generator gained HTML output."
+                    .to_owned()
             }
             Some(n) => format!(
                 "{} · {n} findings in p3-demo · revision {} of {}",
@@ -69,8 +70,13 @@ fn verdicts(app: &Dashboard) -> AnyView {
     match &app.current().scan {
         None => "Gate unavailable".into_any(),
         Some(scan) if scan.verdicts.is_empty() => "0 gate verdicts".into_any(),
-        Some(scan) => view! {<details><summary>{scan.verdicts.len()}" gate verdicts"</summary>
-        {scan.verdicts.iter().map(|v|view!{<p>{v.to_string()}</p>}).collect_view()}</details>}
+        Some(scan) => view! {<details><summary>{match scan.verdicts.len() {
+            1 => "1 gate verdict".to_owned(),
+            n => format!("{n} gate verdicts"),
+        }}</summary>
+        {scan.verdicts.iter().map(|v|view!{<p>{v.to_string()}</p>}).collect_view()}
+        {app.urls_only().then(||view!{<p>"All network findings here are URL strings. They count toward the gate, but Pedant’s diff requires stronger evidence to mark network access as new."</p>})}
+        </details>}
         .into_any(),
     }
 }
@@ -94,7 +100,7 @@ fn navigation(board: Board) -> impl IntoView {
           <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
             <rect width="12" height="26" rx="3" fill="var(--accent)"/>
             <rect x="15" width="11" height="11" rx="3" fill="var(--read)"/>
-            <rect x="15" y="14" width="11" height="12" rx="3" fill="var(--proc)"/>
+            <rect x="15" y="14" width="11" height="12" rx="3" fill="var(--env)"/>
           </svg>"P3"</div>
           <span class="repo mono">"jostled-org / "<b>"p3-demo"</b></span>
           <span class="branch muted">"· main"</span>
@@ -116,10 +122,9 @@ fn about(app: RwSignal<Dashboard>, open: RwSignal<bool>) -> impl IntoView {
           <div class="between"><h2>"About this data"</h2><button class="outline" on:click=move|_|open.set(false)>"Close"</button></div>
           <p>{scope}</p>
           <p>"The scan covers Rust application sources and the browser’s app.js. Tests, dependencies and generated bindings are excluded. A source match alone cannot confirm runtime behavior."</p>
-          <p>"Choose a bar to compare counts with its parent. Category and language filters narrow the findings below. Use the arrow keys to explore the timeline or move between grid cells. Press Enter to inspect a row."</p>
-          <p>"Gate verdicts reflect Pedant’s default syntactic rules. Missing scans break comparisons."</p>
-          <h3>"Known limitations"</h3>
-          <p>"“New” means the parent scan had no matches in that category. Pedant 0.34.0 missed an earlier "<code>"fs::write"</code>" call in the CSS generator. "<a href="https://github.com/jostled-org/pedant/issues/90">"Pedant issue #90 ↗"</a></p>
+          <p>"The chart counts findings. “New” means Pedant’s diff added a capability since the parent scan. URL strings alone can appear in a gate verdict without adding a network capability. Missing scans break comparisons."</p>
+          <h3>"Why the first write moved"</h3>
+          <p>"The CSS generator calls "<code>"fs::write"</code>" through an imported module. Pedant now follows that import, so the first match appears ten days before layout saving. "<a href="https://github.com/jostled-org/pedant/issues/90">"Pedant fix #90 ↗"</a></p>
           <a href="https://github.com/jostled-org/pedant">"Pedant ↗"</a>
           <a href="https://github.com/jostled-org/panes">"Panes ↗"</a>
           <a href="https://github.com/jostled-org/palette-core">"Palette-core ↗"</a>
